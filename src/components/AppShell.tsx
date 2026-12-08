@@ -62,10 +62,11 @@ function Settings() {
             ["gatewayTimeout", "Payment gateway times out"],
             ["emailDown", "Email service down"],
             ["slowNetwork", "Slow network (+1.5s per call)"],
+            ["lostWrite", "Customer-flag writes get lost (tests rollback)"],
           ] as [keyof Chaos, string][]).map(([k, label]) => (
             <label key={k} className="flex cursor-pointer items-center justify-between py-1 text-slate-300">
               {label}
-              <input type="checkbox" checked={status.chaos[k]} onChange={() => toggle(k)} className="accent-rose-500" />
+              <input type="checkbox" checked={!!status.chaos[k]} onChange={() => toggle(k)} className="accent-rose-500" />
             </label>
           ))}
           <div className="mt-3 flex items-center justify-between text-slate-300">
@@ -130,7 +131,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           <Settings />
           <PanelToggle />
         </header>
-        <div className="flex min-h-0 flex-1">
+        <div className="relative flex min-h-0 flex-1">
           <main className="min-w-0 flex-1 overflow-y-auto p-4 md:p-6">{children}</main>
           {panelOpen && <RunPanel />}
         </div>

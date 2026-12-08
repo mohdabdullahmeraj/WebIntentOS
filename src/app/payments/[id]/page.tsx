@@ -47,7 +47,7 @@ function PaymentDetail() {
         <Card title="Manual actions">
           <div className="flex flex-wrap gap-2">
             <button disabled={refundable <= 0} onClick={() => run("issueRefund", { paymentId: p.id, reason: "Manual refund" })} className="rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-500 disabled:opacity-30">Refund {inr(refundable)}</button>
-            <button disabled={p.status !== "failed"} onClick={() => run("retryPayment", { paymentId: p.id })} className="rounded-lg border border-slate-600 px-3 py-1.5 text-xs hover:bg-slate-800 disabled:opacity-30">Retry payment</button>
+            <button disabled={p.status !== "failed" || p.debited} title={p.debited ? "Customer was already charged; refund instead" : undefined} onClick={() => run("retryPayment", { paymentId: p.id })} className="rounded-lg border border-slate-600 px-3 py-1.5 text-xs hover:bg-slate-800 disabled:opacity-30">Retry payment</button>
           </div>
           <div className="mt-3 flex gap-2">
             <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Internal note…" className="min-w-40 flex-1 rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs" />

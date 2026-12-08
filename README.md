@@ -18,6 +18,11 @@ npm run dev        # http://localhost:3000
 `npm run dev` uses `scripts/next.mjs`. On this PC, Windows Application Control blocks Next's native compiler,
 so the launcher falls back to the WebAssembly compiler automatically. The first compile of each page is slower.
 
+## Tests
+
+With the dev server running: `npm run test:smoke`. It runs 101 API checks covering every action, the permission
+rules, preconditions, verification, undo, failure switches and input validation. It resets the demo data before and after.
+
 ## Gemini API key
 
 1. Get a free key at https://aistudio.google.com/apikey
@@ -68,7 +73,9 @@ Before presenting: **⚙ Demo → Reset demo data** (re-seeds "today's" failures
    The email step retries twice and then asks Retry / Skip / Stop. Turn chaos off and click Retry: done.
 4. Switch the role to **Viewer** and ask "Refund payment 4527": the step is **denied** by policy.
 5. Open the **Audit trail**: every step with actor, approver, params, before/after; undo a note; export JSON.
-6. Open the **Action console**: "the AI can only do these 16 typed things."
+6. Turn on **⚙ Demo → Customer-flag writes get lost**, then as manager: "Add a note to customer C007, then flag C007 for risk review".
+   The flag fails verification and the note is **rolled back** automatically.
+7. Open the **Action console**: "the AI can only do these 16 typed things."
 
 Bulk goals work too: "Refund every debited customer whose payment failed today because of us"
 plans a search plus a `forEach` refund step; one manager approval covers the whole batch.

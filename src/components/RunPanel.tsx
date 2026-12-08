@@ -154,13 +154,17 @@ function CurrentRun({ run }: { run: Run }) {
       {run.downloads.map((d) => (
         <button key={d.filename} onClick={() => download(d.filename, d.csv)} className="w-full rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-left text-xs text-emerald-200 hover:bg-emerald-500/20">⬇ Download {d.filename}</button>
       ))}
-      {run.outcome && (
-        <div className={`rounded-lg border p-3 text-xs ${run.status === "done" ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-100" : "border-slate-700 text-slate-300"}`}>
-          <div className="font-semibold">{run.status === "done" ? "✓ Done" : run.status === "cancelled" ? "Cancelled" : "Finished with problems"}</div>
+      {run.outcome && (() => {
+        const problems = run.steps.some((s) => s.status === "failed" || s.status === "denied");
+        const clean = run.status === "done" && !problems;
+        return (
+        <div className={`rounded-lg border p-3 text-xs ${clean ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-100" : run.status === "cancelled" ? "border-slate-700 text-slate-300" : "border-amber-500/40 bg-amber-500/10 text-amber-100"}`}>
+          <div className="font-semibold">{clean ? "✓ Done" : run.status === "cancelled" ? "Cancelled" : "⚠ Finished with problems"}</div>
           <div>{run.outcome}</div>
           <Link href={`/audit?runId=${run.id}`} className="mt-1 inline-block text-violet-300 hover:underline">View audit trail for {run.id} →</Link>
         </div>
-      )}
+        );
+      })()}
     </div>
   );
 }
@@ -171,7 +175,7 @@ export default function RunPanel() {
   const setPanel = useStore((s) => s.setPanel);
   const tab = useStore((s) => s.panelTab);
   return (
-    <aside className="fixed inset-y-0 right-0 z-50 flex w-[min(400px,100vw)] shrink-0 flex-col border-l border-slate-800 bg-slate-950 shadow-2xl shadow-black/60 2xl:static 2xl:z-auto 2xl:w-[400px] 2xl:shadow-none">
+    <aside className="absolute inset-y-0 right-0 z-30 flex w-[min(400px,100vw)] shrink-0 flex-col border-l border-slate-800 bg-slate-950 shadow-2xl shadow-black/60 2xl:static 2xl:z-auto 2xl:w-[400px] 2xl:shadow-none">
       <div className="flex items-center justify-between border-b border-slate-800 px-4 py-2.5">
         <div className="flex gap-3 text-sm">
           <button onClick={() => setPanel(true, "live")} className={tab !== "history" ? "font-semibold text-slate-100" : "text-slate-500"}>Current run</button>

@@ -42,7 +42,7 @@ function fresh(): DB {
     reports: [],
     outbox: [],
     audit: [],
-    chaos: { gatewayTimeout: false, emailDown: false, slowNetwork: false },
+    chaos: { gatewayTimeout: false, emailDown: false, slowNetwork: false, lostWrite: false },
     planCache: {},
     counters: { refund: w.refunds.length + 1, report: 1, email: 1, audit: 1, note: 1, log: w.nextLogId },
   };

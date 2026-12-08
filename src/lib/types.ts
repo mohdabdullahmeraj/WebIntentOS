@@ -147,4 +147,5 @@ export interface Chaos {
   gatewayTimeout: boolean;
   emailDown: boolean;
   slowNetwork: boolean;
+  lostWrite?: boolean;
 }

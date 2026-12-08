@@ -175,6 +175,7 @@ export function seedWorld(now = Date.now()) {
     }
     if (customerId) { p.customerId = customerId; o.customerId = customerId; }
     Object.assign(p, f);
+    if (p.status !== "failed") p.failureCode = undefined;
     p.debited = p.status !== "failed" || (p.failureCode ? MERCHANT_SIDE.includes(p.failureCode) : false);
     o.status = p.status === "failed" ? "pending" : "paid";
     o.createdAt = p.createdAt;

@@ -75,11 +75,13 @@ export async function execute(req: ExecRequest): Promise<ExecResult> {
     // 3. Run with before/after snapshots
     const before = impl.snapshot?.(params);
     const { output, summary } = impl.run(params, { role: req.role, approvedBy: req.approvedBy });
+    // Chaos "lost write": the write silently doesn't stick (simulated by undoing it), so verification must catch it.
+    if (db().chaos.lostWrite && req.action === "flagCustomer" && impl.undo) impl.undo(params, output);
     const after = impl.snapshot?.(params);
     // 4. Verify against fresh state
     const ok = impl.verify ? impl.verify(params, output) : true;
     const slim = output && typeof output === "object" && "csv" in output ? { ...(output as object), csv: "[omitted]" } : output;
-    const ev = audit({ ...base, kind: "action", status: ok ? "verified" : "verify_failed", summary, before, after, output: slim, durationMs: Date.now() - t0 });
+    const ev = audit({ ...base, kind: "action", status: ok ? "verified" : "verify_failed", summary: ok ? summary : `Verification failed: "${summary}" did not stick`, before, after, output: slim, durationMs: Date.now() - t0 });
     persist();
     if (!ok) return { status: "verify_failed", summary: `Verification failed after ${req.action}`, output, auditId: ev.id, policy, params };
     return { status: "verified", output, summary, auditId: ev.id, policy, params };
