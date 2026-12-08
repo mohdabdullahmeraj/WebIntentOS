@@ -17,13 +17,13 @@ export default function Refunds() {
             {data?.rows.map((r: any) => (
               <Row key={r.id} id={r.id}>
                 <Td className="font-mono">{r.id}</Td>
-                <Td><Link className="font-mono text-violet-300 hover:underline" href={`/payments/${r.paymentId}`}>#{r.paymentId}</Link></Td>
+                <Td><Link className="font-mono text-brand hover:underline" href={`/payments/${r.paymentId}`}>#{r.paymentId}</Link></Td>
                 <Td className="text-xs">{r.productName}</Td>
                 <Td className="tabular-nums">{inr(r.amount)}</Td>
                 <Td className="text-xs">{r.reason}</Td>
                 <Td>{r.createdBy}</Td>
-                <Td className="text-xs text-amber-300">{r.approvedBy ?? ""}</Td>
-                <Td className="text-xs text-slate-400">{fmtDate(r.createdAt)}</Td>
+                <Td className="text-xs text-amber-700">{r.approvedBy ?? ""}</Td>
+                <Td className="text-xs text-muted">{fmtDate(r.createdAt)}</Td>
               </Row>
             ))}
           </tbody>

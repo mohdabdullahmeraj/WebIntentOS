@@ -125,7 +125,7 @@ export async function plan(goal: string, ctx: PlanContext): Promise<PlanResult> 
     } catch (e) {
       llmError = String((e as Error)?.message ?? e).slice(0, 300);
     }
-    warnings.push(`Gemini unavailable (${llmError}); used fallback.`);
+    warnings.push(`${friendlyLlmError(llmError)} Used the fallback planner.`);
   } else {
     warnings.push("GEMINI_API_KEY not set; using the offline planner (handles the demo goals only).");
   }
@@ -137,6 +137,17 @@ export async function plan(goal: string, ctx: PlanContext): Promise<PlanResult> 
   }
   const off = offlinePlan(goal, ctx);
   return { ...off, source: "offline", warnings, llmError, policyPreview: policyPreview(off.steps, ctx.role) };
+}
+
+function friendlyLlmError(e?: string) {
+  const m = e ?? "";
+  if (/503|UNAVAILABLE|overloaded|high demand/i.test(m)) return "Gemini is busy right now (503).";
+  if (/429|RESOURCE_EXHAUSTED|quota/i.test(m)) return "Gemini free-tier limit reached (429).";
+  if (/timed? ?out|abort/i.test(m)) return "Gemini took too long to answer.";
+  if (/404|NOT_FOUND/.test(m)) return "Gemini model not available for this key.";
+  if (/API key|401|403|PERMISSION/i.test(m)) return "Gemini rejected the API key.";
+  if (/invalid after repair/i.test(m)) return "Gemini returned an invalid plan twice.";
+  return "Gemini is unavailable.";
 }
 
 // ---------------- Offline planner (keyword templates) ----------------

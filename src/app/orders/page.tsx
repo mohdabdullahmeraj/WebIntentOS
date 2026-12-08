@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
-import { Badge, Card, PageTitle, Row, Td, Th, fmtDate, useData } from "@/components/ui";
+import Select from "@/components/Select";
+import { Badge, Card, PageTitle, Row, Td, Th, fmtDate, pretty, useData } from "@/components/ui";
 import { inr } from "@/lib/store";
 
 function Orders() {
@@ -25,14 +26,22 @@ function Orders() {
     <div>
       <PageTitle title="Orders" sub={data ? `${data.total} order(s)` : "Loading…"} />
       <div className="mb-4 flex flex-wrap gap-2">
-        <select value={sp.get("status") ?? ""} onChange={(e) => set("status", e.target.value)} className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs">
-          <option value="">Status: any</option>
-          {["paid", "pending", "refunded", "partially_refunded", "cancelled"].map((o) => <option key={o} value={o}>Status: {o}</option>)}
-        </select>
-        <select value={sp.get("dateRange") ?? ""} onChange={(e) => set("dateRange", e.target.value)} className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs">
-          <option value="">Date: any</option>
-          {["today", "last_7_days", "this_month", "last_month"].map((o) => <option key={o} value={o}>Date: {o}</option>)}
-        </select>
+        <Select
+          label="Status filter"
+          prefix="Status:"
+          value={sp.get("status") ?? ""}
+          active={!!sp.get("status")}
+          onChange={(v) => set("status", v)}
+          options={[{ value: "", label: "Any" }, ...["paid", "pending", "refunded", "partially_refunded", "cancelled"].map((o) => ({ value: o, label: pretty(o) }))]}
+        />
+        <Select
+          label="Date filter"
+          prefix="Date:"
+          value={sp.get("dateRange") ?? ""}
+          active={!!sp.get("dateRange")}
+          onChange={(v) => set("dateRange", v)}
+          options={[{ value: "", label: "Any" }, ...["today", "last_7_days", "this_month", "last_month"].map((o) => ({ value: o, label: pretty(o) }))]}
+        />
       </div>
       <Card>
         <table className="w-full">
@@ -42,11 +51,11 @@ function Orders() {
               <Row key={o.id} id={hl === o.id ? o.id : `x-${o.id}`}>
                 <Td className="font-mono">{o.id}</Td>
                 <Td>{o.customerName}</Td>
-                <Td className="max-w-xs truncate text-xs text-slate-400">{o.itemNames.join(", ")}</Td>
+                <Td className="max-w-xs truncate text-xs text-muted">{o.itemNames.join(", ")}</Td>
                 <Td className="tabular-nums">{inr(o.total)}</Td>
                 <Td><Badge>{o.status}</Badge></Td>
-                <Td><Link className="font-mono text-violet-300 hover:underline" href={`/payments/${o.paymentId}`}>#{o.paymentId}</Link></Td>
-                <Td className="text-xs text-slate-400">{fmtDate(o.createdAt)}</Td>
+                <Td><Link className="font-mono text-brand hover:underline" href={`/payments/${o.paymentId}`}>#{o.paymentId}</Link></Td>
+                <Td className="text-xs text-muted">{fmtDate(o.createdAt)}</Td>
               </Row>
             ))}
           </tbody>

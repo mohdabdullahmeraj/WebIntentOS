@@ -2,7 +2,8 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
-import { Badge, Card, PageTitle, Row, Td, Th, fmtDate, useData } from "@/components/ui";
+import Select from "@/components/Select";
+import { Badge, Card, PageTitle, Row, Td, Th, fmtDate, pretty, useData } from "@/components/ui";
 import { inr } from "@/lib/store";
 
 const FILTERS: [string, string, string[]][] = [
@@ -29,13 +30,18 @@ function Payments() {
       <PageTitle title="Payments" sub={data ? `${data.total} payment(s)` : "Loading…"} />
       <div className="mb-4 flex flex-wrap gap-2">
         {FILTERS.map(([k, label, opts]) => (
-          <select key={k} value={sp.get(k) ?? ""} onChange={(e) => set(k, e.target.value)} className={`rounded-lg border bg-slate-900 px-2 py-1.5 text-xs ${sp.get(k) ? "border-violet-500/60 text-violet-200" : "border-slate-700 text-slate-300"}`}>
-            <option value="">{label}: any</option>
-            {opts.map((o) => <option key={o} value={o}>{label}: {o}</option>)}
-          </select>
+          <Select
+            key={k}
+            label={`${label} filter`}
+            prefix={`${label}:`}
+            value={sp.get(k) ?? ""}
+            active={!!sp.get(k)}
+            onChange={(v) => set(k, v)}
+            options={[{ value: "", label: "Any" }, ...opts.map((o) => ({ value: o, label: pretty(o) }))]}
+          />
         ))}
-        {sp.get("customerId") && <button onClick={() => set("customerId", "")} className="rounded-lg border border-violet-500/60 px-2 py-1 text-xs text-violet-200">Customer {sp.get("customerId")} ✕</button>}
-        <input placeholder="Search id or customer…" defaultValue={sp.get("q") ?? ""} onKeyDown={(e) => e.key === "Enter" && set("q", (e.target as HTMLInputElement).value)} className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs" />
+        {sp.get("customerId") && <button onClick={() => set("customerId", "")} className="h-10 rounded-full bg-ink px-4 text-sm font-medium text-white">Customer {sp.get("customerId")} ✕</button>}
+        <input placeholder="Search id or customer…" defaultValue={sp.get("q") ?? ""} onKeyDown={(e) => e.key === "Enter" && set("q", (e.target as HTMLInputElement).value)} className="h-10 min-w-48 flex-1 rounded-full bg-card px-4 text-sm text-ink-2 placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-brand/30 sm:flex-none" />
       </div>
       <Card>
         <table className="w-full">
@@ -48,8 +54,8 @@ function Payments() {
                 <Td className="tabular-nums">{inr(p.amount)}</Td>
                 <Td>{p.method}</Td>
                 <Td><Badge>{p.status}</Badge></Td>
-                <Td className="text-xs text-slate-400">{p.failureCode ?? ""}</Td>
-                <Td className="text-xs text-slate-400">{fmtDate(p.createdAt)}</Td>
+                <Td className="text-xs text-muted">{p.failureCode ?? ""}</Td>
+                <Td className="text-xs text-muted">{fmtDate(p.createdAt)}</Td>
               </Row>
             ))}
           </tbody>

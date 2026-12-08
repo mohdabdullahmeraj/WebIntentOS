@@ -1,17 +1,32 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-inter);
   --font-mono: var(--font-geist-mono);
+
+  --color-canvas: #ececec;
+  --color-shell: #f5f5f4;
+  --color-card: #ffffff;
+  --color-soft: #f3f3f2;
+  --color-soft-2: #ebebe9;
+  --color-line: #ececea;
+  --color-line-2: #dededa;
+  --color-ink: #161616;
+  --color-ink-2: #3a3a37;
+  --color-muted: #7a7a76;
+  --color-brand: #f2602d;
+  --color-brand-2: #ff7a45;
+  --color-brand-soft: #fdebe3;
 }
 
 html, body {
-  background: #020617;
-  color: #e2e8f0;
-  color-scheme: dark;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  color-scheme: light;
 }
 
 ::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 8px; }
+::-webkit-scrollbar-thumb { background: #d6d6d2; border-radius: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
 
-.react-flow__node { font-family: var(--font-geist-sans); }
+.react-flow__node { font-family: var(--font-inter); }

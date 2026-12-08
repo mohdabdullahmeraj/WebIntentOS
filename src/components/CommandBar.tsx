@@ -1,5 +1,6 @@
 "use client";
 
+import { Sparkles } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "@/lib/store";
@@ -50,8 +51,8 @@ export default function CommandBar() {
   return (
     <div className="relative min-w-0 flex-1">
       <form onSubmit={(e) => { e.preventDefault(); go(goal); }}>
-        <div className={`flex items-center gap-2 rounded-xl border bg-slate-900 px-3 py-2 ${focus ? "border-violet-500/60 ring-2 ring-violet-500/20" : "border-slate-700"}`}>
-          <span className="text-violet-400">✦</span>
+        <div className={`flex h-10 items-center gap-2.5 rounded-full bg-card px-4 transition-shadow ${focus ? "ring-2 ring-brand/30" : ""}`}>
+          <Sparkles size={16} className="shrink-0 text-brand" />
           <input
             ref={ref}
             value={goal}
@@ -59,25 +60,26 @@ export default function CommandBar() {
             onFocus={() => setFocus(true)}
             onBlur={() => setTimeout(() => setFocus(false), 150)}
             placeholder={busy ? "Working on your last goal…" : "What do you want to do?"}
-            className="min-w-0 flex-1 truncate bg-transparent text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none"
+            aria-label="What do you want to do?"
+            className="min-w-0 flex-1 truncate bg-transparent text-sm text-ink placeholder:text-muted focus:outline-none"
             disabled={busy}
           />
-          <kbd className="hidden shrink-0 whitespace-nowrap rounded border md:inline border-slate-700 px-1.5 text-[10px] text-slate-500">Ctrl K</kbd>
+          <kbd className="hidden shrink-0 whitespace-nowrap rounded-md border border-line px-1.5 font-sans text-[11px] text-muted md:inline">Ctrl K</kbd>
         </div>
       </form>
       {focus && !goal && (
-        <div className="absolute z-40 mt-2 w-full rounded-xl border border-slate-700 bg-slate-900 p-2 shadow-2xl">
+        <div className="absolute z-40 mt-2 w-full rounded-2xl bg-card p-2 shadow-[0_12px_40px_rgba(0,0,0,0.12)]">
           {contextual.length > 0 && (
             <>
-              <div className="px-2 pb-1 pt-1 text-[10px] uppercase tracking-wide text-slate-500">On this page</div>
+              <div className="px-3 pb-1 pt-1.5 text-xs font-medium text-muted">On this page</div>
               {contextual.map((s) => (
-                <button key={s} onMouseDown={() => go(s)} className="block w-full rounded-lg px-2 py-1.5 text-left text-sm text-slate-300 hover:bg-slate-800">{s}</button>
+                <button key={s} onMouseDown={() => go(s)} className="block w-full rounded-xl px-3 py-2 text-left text-sm text-ink-2 hover:bg-soft">{s}</button>
               ))}
             </>
           )}
-          <div className="px-2 pb-1 pt-2 text-[10px] uppercase tracking-wide text-slate-500">Try</div>
+          <div className="px-3 pb-1 pt-2 text-xs font-medium text-muted">Try</div>
           {SUGGESTIONS.map((s) => (
-            <button key={s} onMouseDown={() => go(s)} className="block w-full rounded-lg px-2 py-1.5 text-left text-sm text-slate-300 hover:bg-slate-800">{s}</button>
+            <button key={s} onMouseDown={() => go(s)} className="block w-full rounded-xl px-3 py-2 text-left text-sm text-ink-2 hover:bg-soft">{s}</button>
           ))}
         </div>
       )}

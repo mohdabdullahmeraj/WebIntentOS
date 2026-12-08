@@ -33,8 +33,8 @@ export default function ActionsPage() {
               const a = ACTIONS[n];
               return (
                 <li key={n}>
-                  <button onClick={() => { setSel(n); setParams(JSON.stringify(Object.fromEntries(Object.keys((a.params as any).shape).map((k) => [k, ""])), null, 2)); setOut(""); }} className={`w-full rounded-lg px-2 py-1.5 text-left ${sel === n ? "bg-violet-500/15" : "hover:bg-slate-800/60"}`}>
-                    <div className="flex items-center gap-2 text-sm"><span className="font-mono text-slate-100">{n}</span><Badge tone={a.risk === "high" ? "failed" : a.risk === "medium" ? "pending" : "skipped"}>{a.group} · {a.risk}</Badge>{a.reversible && <Badge tone="refunded">undoable</Badge>}</div>
+                  <button onClick={() => { setSel(n); setParams(JSON.stringify(Object.fromEntries(Object.keys((a.params as any).shape).map((k) => [k, ""])), null, 2)); setOut(""); }} className={`w-full rounded-xl px-3 py-2 text-left ${sel === n ? "bg-brand-soft" : "hover:bg-soft"}`}>
+                    <div className="flex items-center gap-2 text-sm"><span className="font-mono text-ink">{n}</span><Badge tone={a.risk === "high" ? "failed" : a.risk === "medium" ? "pending" : "skipped"}>{a.group} · {a.risk}</Badge>{a.reversible && <Badge tone="refunded">undoable</Badge>}</div>
                   </button>
                 </li>
               );
@@ -42,12 +42,12 @@ export default function ActionsPage() {
           </ul>
         </Card>
         <Card title={<span className="font-mono">{sel}</span>} className="xl:col-span-3">
-          <p className="text-sm text-slate-300">{def.description}</p>
-          <div className="mt-2 font-mono text-[11px] text-slate-400">{def.paramsDoc}</div>
-          <div className="mt-1 text-xs text-slate-500">Permission: <span className="font-mono">{def.permission}</span>{def.clientOnly ? " · client-only (UI)" : ""}</div>
-          <textarea value={params} onChange={(e) => setParams(e.target.value)} rows={6} className="mt-3 w-full rounded-lg border border-slate-700 bg-slate-950 p-2 font-mono text-xs" />
-          <button disabled={def.clientOnly} onClick={run} className="mt-2 rounded-lg bg-violet-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-violet-400 disabled:opacity-30">Run as {role}</button>
-          {out && <pre className="mt-3 max-h-96 overflow-auto rounded-lg bg-slate-950 p-3 text-[11px] text-slate-300">{out}</pre>}
+          <p className="text-sm text-ink-2">{def.description}</p>
+          <div className="mt-2 font-mono text-[11px] text-muted">{def.paramsDoc}</div>
+          <div className="mt-1 text-xs text-muted">Permission: <span className="font-mono">{def.permission}</span>{def.clientOnly ? " · client-only (UI)" : ""}</div>
+          <textarea value={params} onChange={(e) => setParams(e.target.value)} rows={6} className="mt-3 w-full rounded-2xl bg-soft p-3 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-brand/30" />
+          <button disabled={def.clientOnly} onClick={run} className="mt-2 rounded-full bg-ink px-3 py-1.5 text-xs font-semibold text-white hover:bg-ink-2 disabled:opacity-30">Run as {role}</button>
+          {out && <pre className="mt-3 max-h-96 overflow-auto rounded-2xl bg-soft p-4 text-[11px] text-ink-2">{out}</pre>}
         </Card>
       </div>
     </div>
