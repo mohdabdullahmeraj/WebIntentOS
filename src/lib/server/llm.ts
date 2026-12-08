@@ -15,6 +15,7 @@ export function llmConfigured() {
 }
 
 let client: GoogleGenAI | null = null;
+let clientKey = "";
 
 function isSkippable(e: unknown) {
   const m = String((e as Error)?.message ?? e);
@@ -23,7 +24,12 @@ function isSkippable(e: unknown) {
 
 export async function generateJSON(system: string, user: string): Promise<unknown> {
   if (!llmConfigured()) throw new Error("GEMINI_API_KEY is not set");
-  client ??= new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY!.trim() });
+  // Rebuild the client if the key in .env.local changed (Next reloads env without a restart).
+  const key = process.env.GEMINI_API_KEY!.trim();
+  if (!client || key !== clientKey) {
+    client = new GoogleGenAI({ apiKey: key });
+    clientKey = key;
+  }
   let lastErr: unknown;
   for (const model of MODELS) {
     try {
